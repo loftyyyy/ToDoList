@@ -131,68 +131,72 @@ class _TodoPageState extends State<TodoPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'Labexam2_Lastname',
+                    'Labexam2_Jornadal',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 28,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink,
                       letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 22),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: 50,
-                          child: TextField(
-                            controller: _titleController,
-                            focusNode: _inputFocus,
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => _addTask(),
-                            style: const TextStyle(
-                              fontSize: 15,
-                              color: AppColors.ink,
+                  SizedBox(
+                    height: 50,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            decoration: InputDecoration(
-                              hintText: 'Add a new task...',
-                              hintStyle: const TextStyle(
+                            child: TextField(
+                              controller: _titleController,
+                              focusNode: _inputFocus,
+                              textInputAction: TextInputAction.done,
+                              textAlignVertical: TextAlignVertical.center,
+                              onSubmitted: (_) => _addTask(),
+                              style: const TextStyle(
                                 fontSize: 15,
-                                color: AppColors.hint,
+                                color: AppColors.ink,
                               ),
-                              filled: true,
-                              fillColor: AppColors.surface,
-                              isDense: true,
-                              contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide.none,
+                              decoration: const InputDecoration(
+                                hintText: 'Add a new task...',
+                                hintStyle: TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.hint,
+                                ),
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
+                                border: InputBorder.none,
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Tooltip(
-                        message: 'Add task',
-                        child: Material(
-                          color: AppColors.teal,
-                          borderRadius: BorderRadius.circular(10),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: _addTask,
-                            child: const SizedBox(
-                              width: 50,
-                              height: 50,
-                              child: Icon(Icons.add, color: Colors.white),
+                        const SizedBox(width: 12),
+                        Tooltip(
+                          message: 'Add task',
+                          child: Material(
+                            color: AppColors.teal,
+                            borderRadius: BorderRadius.circular(10),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: _addTask,
+                              child: const SizedBox(
+                                width: 50,
+                                child: Icon(Icons.add, color: Colors.white),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 20),
                   Expanded(child: _buildTaskList()),
