@@ -31,6 +31,7 @@ class _TodoPageState extends State<TodoPage> {
   }
 
   void _listen() {
+    // Ascending createdAt keeps tasks in creation order.
     _taskStream = _tasks.orderBy('createdAt').snapshots();
   }
 
@@ -42,6 +43,7 @@ class _TodoPageState extends State<TodoPage> {
       return;
     }
 
+    // Clear immediately; Firestore local snapshots paint the row before server ack.
     _titleController.clear();
     _inputFocus.requestFocus();
     try {
@@ -52,6 +54,7 @@ class _TodoPageState extends State<TodoPage> {
       });
     } catch (_) {
       if (!mounted) return;
+      // Restore typed text only when the user has not started another task.
       if (_titleController.text.trim().isEmpty) {
         _titleController.text = title;
       }
@@ -60,6 +63,7 @@ class _TodoPageState extends State<TodoPage> {
   }
 
   Future<void> _toggleTask(Task task) async {
+    // Row tap gives a quick completion shortcut; the edit dialog exposes the field too.
     try {
       await _tasks.doc(task.id).update({'completed': !task.completed});
     } catch (_) {
@@ -74,6 +78,7 @@ class _TodoPageState extends State<TodoPage> {
     );
     if (result == null || !mounted) return;
 
+    // Title and completion change together, so one update keeps the document consistent.
     try {
       await _tasks.doc(task.id).update({
         'title': result.title,
@@ -85,6 +90,7 @@ class _TodoPageState extends State<TodoPage> {
   }
 
   Future<void> _deleteTask(Task task) async {
+    // Deletion is permanent, so require explicit confirmation first.
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -121,27 +127,35 @@ class _TodoPageState extends State<TodoPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Labexam2_Jornadal',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+            letterSpacing: -0.2,
+          ),
+        ),
+        titleSpacing: 20,
+        backgroundColor: AppColors.canvas,
+        foregroundColor: AppColors.ink,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
       body: SafeArea(
+        top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Labexam2_Jornadal',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
                   SizedBox(
                     height: 50,
                     child: Row(
@@ -210,6 +224,7 @@ class _TodoPageState extends State<TodoPage> {
   }
 
   Widget _buildTaskList() {
+    // One builder covers loading, stream errors, empty results, and the task list.
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _taskStream,
       builder: (context, snapshot) {

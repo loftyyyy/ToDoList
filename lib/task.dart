@@ -10,6 +10,7 @@ class Task {
 
   factory Task.fromMap(String id, Map<String, dynamic> data) {
     final createdAt = data['createdAt'];
+    // Safe defaults stop one malformed document from breaking the whole list.
     return Task(
       id: id,
       title: (data['title'] as String? ?? '').trim(),
